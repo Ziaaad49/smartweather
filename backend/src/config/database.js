@@ -38,26 +38,27 @@ async function ensureTables() {
     conn = await pool.getConnection();
     
     // Create users table
-    // We use Firebase UID as PK. No password column.
+    // Supports both Firebase UID (when id is provided) and legacy registration (UUID generated)
+    // Password column is optional - used for legacy auth, nullable for Firebase users
     await conn.query(`
       CREATE TABLE IF NOT EXISTS users (
         id VARCHAR(191) PRIMARY KEY,
         username VARCHAR(191),
         email VARCHAR(191),
+        password VARCHAR(255) NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Try to alter table to drop password if it exists (migration)
+    // Ensure password column exists (migration for existing tables)
     try {
-        // Check if password column exists
         const [columns] = await conn.query("SHOW COLUMNS FROM users LIKE 'password'");
-        if (columns.length > 0) {
-            await conn.query("ALTER TABLE users DROP COLUMN password");
-            console.log("Dropped password column from users table");
+        if (columns.length === 0) {
+            await conn.query("ALTER TABLE users ADD COLUMN password VARCHAR(255) NULL");
+            console.log("Added password column to users table");
         }
     } catch (e) {
-        console.warn("Could not alter users table (maybe it didn't exist)", e.message);
+        console.warn("Could not alter users table:", e.message);
     }
     
     // Ensure email is unique index if not exists? 

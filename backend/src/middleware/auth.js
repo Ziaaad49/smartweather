@@ -1,5 +1,12 @@
 const admin = require('../config/firebase');
 const User = require('../models/User');
+const jwt = require('jsonwebtoken');
+
+// Generate JWT token for user
+function generateToken(userId) {
+  const secret = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+  return jwt.sign({ userId }, secret, { expiresIn: '7d' });
+}
 
 // Middleware to verify Firebase ID token
 async function requireAuth(req, res, next) {
@@ -49,4 +56,4 @@ async function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+module.exports = { requireAuth, generateToken };

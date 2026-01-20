@@ -9,6 +9,7 @@ const cors = require('cors');
 const express = require('express');
 const { ensureTables } = require('./config/database');
 
+const authRouter = require('./routes/auth');
 const favoritesRouter = require('./routes/favorites');
 const searchesRouter = require('./routes/searches');
 
@@ -43,6 +44,9 @@ app.use((req, res, next) => {
 app.get('/health', (_req, res) => {
   res.json({ ok: true, message: 'Backend API is running' });
 });
+
+// Auth routes (legacy MySQL-based auth)
+app.use('/api/auth', authRouter);
 
 // Mount protected routes
 app.use('/api/mysql/favorites', favoritesRouter);
